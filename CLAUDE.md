@@ -694,3 +694,6 @@ Built from [docs/PLAN.md](docs/PLAN.md).
 - **Sheets:** new "Lumen Traits" tab.
 - **Skeleton UI:** grey pulsing boxes (`web/src/skeleton.css`). List skeleton is in `index.html` so it shows on the first frame; lead panel skeleton appears only after 150 ms. Load failures show a message with Retry (startup Retry reloads the page). Pulse stops under reduced motion.
 - **Main contact:** `leads.main_contact_id` pins one (pin button on a contact card; click again to unpin). Otherwise `main_contact()` picks a decision-maker (status or trait), else the top contact that is not reception or wrong person. Shown under the company in the lead directory and searchable.
+
+### Decisions (November 25, 2026)
+- **Demo data:** `python -m lumen.seed` builds `data/demo.db` with 100 made-up leads (every list, outcome and callback state). `Lumen Demo.bat` opens Lumen on it (`LUMEN_DB`, `LUMEN_MODEL`). The seed refuses `data/lumen.db`.
