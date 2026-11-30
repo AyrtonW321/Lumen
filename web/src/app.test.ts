@@ -38,7 +38,7 @@ it("loads leads, shows one, and selects it on click", async () => {
       contact: null, phone: null, ext: null, last_note: null, traits: [], badges: [] },
   ];
   const routes: Record<string, unknown> = { "/api/config": {...config, warning_traits: ["Has concerns", "Rude"]}, "/api/leads": [row], "/api/leads/1": detail,
-    "/api/traits": { person: ["Nice", "Rude"], company: ["Budget-tight"] }, "/api/callbacks": callbackRows };
+    "/api/traits": { person: ["Nice", "Rude"], company: ["Budget-tight"] }, "/api/callbacks": callbackRows, "/api/scripts": [] };
   const fetchMock = vi.fn(async (path: string, init?: RequestInit) => {
     if (path === "/api/leads/1" && init?.body) {
       const body = JSON.parse(String(init.body));
@@ -231,7 +231,7 @@ it("shows a panel skeleton for a slow lead, then Retry when it fails", async () 
   loadPage();
   let fail!: (e: Error) => void;
   const routes: Record<string, unknown> = { "/api/config": config, "/api/leads": [{ ...row, source: "new" }],
-    "/api/traits": { person: [], company: [] }, "/api/callbacks": [] };
+    "/api/traits": { person: [], company: [] }, "/api/callbacks": [], "/api/scripts": [] };
   vi.stubGlobal("fetch", vi.fn(async (path: string) => path === "/api/leads/1"
     ? new Promise((_, reject) => { fail = reject; })
     : { ok: true, json: async () => routes[path] }));
@@ -245,4 +245,43 @@ it("shows a panel skeleton for a slow lead, then Retry when it fails", async () 
   fail(new TypeError("Failed to fetch"));
   await vi.waitFor(() => expect(document.querySelector("#panelLoad .load-error button")).not.toBeNull());
   expect(document.getElementById("panel")!.hidden).toBe(true);
+});
+
+it("fills a call script for the open lead, copies it, and saves template edits", async () => {
+  vi.resetModules();
+  loadPage();
+  const scripts = [{ id: 1, name: "Pitch", body: "Hi {first_name}" }, { id: 2, name: "Reschedule", body: "Moving {appt}" }];
+  const fetchMock = vi.fn(async (path: string, init?: RequestInit) => {
+    const routes: Record<string, unknown> = { "/api/config": { ...config, ai: false }, "/api/leads": [{ ...row, source: "new" }],
+      "/api/leads/1": { ...detail, main_contact: { id: 5, name: "Amy Test", title: "Owner", pinned: false } },
+      "/api/traits": { person: [], company: [] }, "/api/callbacks": [], "/api/scripts": scripts,
+      "/api/leads/1/script?script_id=1&contact_id=5": { text: "Hi Amy" },
+      "/api/leads/1/script?script_id=2&contact_id=5": { text: "Moving Monday" } };
+    if (path === "/api/scripts" && init?.body) return { ok: true, json: async () => ({ id: 2 }) };
+    return { ok: true, json: async () => routes[path] };
+  });
+  vi.stubGlobal("fetch", fetchMock);
+  const writeText = vi.fn(async () => {});
+  Object.defineProperty(navigator, "clipboard", { value: { writeText }, configurable: true });
+  await import("./main");
+  await vi.waitFor(() => expect(document.querySelectorAll("#list [data-id]")).toHaveLength(1));
+  expect(document.getElementById("scriptAI")!.hidden).toBe(true); // no API key: no AI button
+  (document.querySelector("#list [data-id]") as HTMLElement).click();
+  const text = document.getElementById("scriptText") as HTMLTextAreaElement;
+  await vi.waitFor(() => expect(text.value).toBe("Hi Amy"));
+
+  const pick = document.getElementById("scriptPick") as HTMLSelectElement;
+  pick.value = "2"; pick.dispatchEvent(new Event("change"));
+  await vi.waitFor(() => expect(text.value).toBe("Moving Monday"));
+  text.value = "Moving Monday, sorry!";
+  document.getElementById("scriptCopy")!.click();
+  await vi.waitFor(() => expect(writeText).toHaveBeenCalledWith("Moving Monday, sorry!"));
+
+  document.getElementById("scriptEdit")!.click();
+  expect((document.getElementById("tplName") as HTMLInputElement).value).toBe("Reschedule");
+  (document.getElementById("tplBody") as HTMLTextAreaElement).value = "New {appt}";
+  document.getElementById("tplSave")!.click();
+  await vi.waitFor(() => expect(document.getElementById("scriptEditor")!.hidden).toBe(true));
+  expect(fetchMock).toHaveBeenCalledWith("/api/scripts", expect.objectContaining({
+    body: JSON.stringify({ id: 2, name: "Reschedule", body: "New {appt}" }) }));
 });

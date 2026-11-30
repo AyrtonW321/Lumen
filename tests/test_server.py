@@ -97,3 +97,19 @@ class ServerTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+    def test_script_routes(self):
+        lead = self.post("/api/leads", {"name": "Test Script Co", "brand": "JWL"})["id"]
+        scripts = json.loads(self.get("/api/scripts")[2])
+        pitch = next(s for s in scripts if s["name"] == "Pitch")
+        text = json.loads(self.get(f"/api/leads/{lead}/script?script_id={pitch['id']}")[2])["text"]
+        self.assertIn("Test Script Co", text)
+        self.assertNotIn("Save on Energy", text)
+        new = self.post("/api/scripts", {"name": "Test voicemail", "body": "Hi from {company}"})["id"]
+        self.post("/api/scripts", {"id": new, "name": "Test voicemail", "body": "Bye from {company}"})
+        self.assertEqual(json.loads(self.get(f"/api/leads/{lead}/script?script_id={new}")[2])["text"], "Bye from Test Script Co")
+        self.post(f"/api/scripts/{new}/delete", {})
+        self.assertNotIn(new, [s["id"] for s in json.loads(self.get("/api/scripts")[2])])
+        with mock.patch.object(server, "ai_available", lambda: False), self.assertRaises(urllib.error.HTTPError) as ctx:
+            self.post(f"/api/leads/{lead}/personalize", {"text": "Hi"})
+        self.assertEqual(ctx.exception.code, 400)

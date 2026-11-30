@@ -1,5 +1,6 @@
 import { loadCallbacks } from "./callbacks";
 import { fillDetails, renderList, renderPanel } from "./render";
+import { fillScript } from "./scripts";
 import { config, currentLead, state } from "./state";
 import type { LeadDetail, LeadRow } from "./types";
 import { $, api, errorMessage, loadError, toast } from "./util";
@@ -47,6 +48,7 @@ export async function select(id: number): Promise<void> {
     $("panelLoad").hidden = true;
     state.sel = id; state.detail = detail;
     resetContactForm(); fillDetails(); resetForm(); renderList();
+    void fillScript().catch(() => {});
   } catch {
     if (ticket !== loading) return;
     state.sel = null; state.detail = null; renderList();

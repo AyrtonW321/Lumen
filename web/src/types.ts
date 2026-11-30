@@ -37,6 +37,7 @@ export interface Config {
   meeting_types: string[];
   model: ModelMetrics | null;
   warning_traits?: string[];
+  ai?: boolean; // Claude script personalization is set up
 }
 
 /** A stored trait. contact_id is null for company traits. global = offered in the picker and filter. */

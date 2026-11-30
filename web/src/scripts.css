@@ -1,0 +1,6 @@
+/* Call script card: template picker, the filled script, and the template editor. */
+.script-bar { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; margin-top: 12px; }
+.script-text { width: 100%; min-height: 220px; margin-top: 12px; font-size: 14px; line-height: 1.6; resize: vertical; }
+.script-editor { display: grid; gap: 8px; margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--color-line); }
+.script-editor label { display: grid; gap: 4px; font-size: 12px; font-weight: 700; color: var(--color-mute); }
+.script-editor .script-text { min-height: 180px; margin-top: 0; }

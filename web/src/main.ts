@@ -12,6 +12,8 @@ import { TABS } from "./constants";
 import { bindEvents } from "./events";
 import { showModel } from "./render";
 import { loadCatalog } from "./traits";
+import { bindScripts, loadScripts } from "./scripts";
+import "./scripts.css";
 import { state } from "./state";
 import type { Config } from "./types";
 import { $, api, loadError, options, store } from "./util";
@@ -35,7 +37,8 @@ async function start(): Promise<void> {
   setupShell();
   bindEvents();
   showModel(cfg.model);
-  await loadCatalog();
+  bindScripts();
+  await Promise.all([loadCatalog(), loadScripts()]);
   await refresh();
   $("list").removeAttribute("aria-busy");
 }

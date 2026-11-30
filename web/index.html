@@ -102,6 +102,28 @@
           <ul id="lAdvice" class="mt-2 list-disc pl-[18px] [&>li:first-child]:font-bold"></ul>
         </div>
 
+        <details class="card script-card" id="scriptBox">
+          <summary>Call script</summary>
+          <div class="script-bar">
+            <select id="scriptPick" aria-label="Script"></select>
+            <button type="button" id="scriptRefill" title="Fill the template again for the picked contact">Start over</button>
+            <button type="button" class="btn-primary" id="scriptCopy">Copy script</button>
+            <button type="button" id="scriptAI" title="Sends this lead's details and latest call notes to Anthropic" hidden>Personalize with AI</button>
+            <span class="flex-1"></span>
+            <button type="button" class="btn-ghost" id="scriptEdit">Edit template</button>
+            <button type="button" class="btn-ghost" id="scriptNew">+ New script</button>
+          </div>
+          <textarea id="scriptText" class="script-text" aria-label="Script for this lead" autocomplete="off"></textarea>
+          <p class="hint">Edits here are for this call only. Fills in the main contact; Start over uses the contact picked below.</p>
+          <p class="hint" id="scriptAINote" hidden>Personalize with AI sends this lead's details and latest call notes to Anthropic. Use it on demo data only until Haneco approves.</p>
+          <div id="scriptEditor" class="script-editor" hidden>
+            <label>Template name<input id="tplName" maxlength="60" autocomplete="off"></label>
+            <label>Template text<textarea id="tplBody" class="script-text" autocomplete="off"></textarea></label>
+            <p class="hint">Placeholders: {first_name} {contact} {title} {company} {caller} {brand} {products} {incentive} {appt} {callback} {last_note}</p>
+            <div class="flex flex-wrap gap-2"><button type="button" class="btn-primary" id="tplSave">Save template</button><button type="button" id="tplCancel">Cancel</button><button type="button" class="btn-danger" id="tplDelete">Delete template</button></div>
+          </div>
+        </details>
+
 
         <div class="card activity-card">
           <div class="activity-heading"><h3 class="card-title">Log activity</h3><details class="move-list"><summary>Move to list</summary><label class="hint">Lead list<select id="lSource" aria-label="Move lead to list"></select></label></details></div>

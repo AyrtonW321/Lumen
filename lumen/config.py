@@ -48,3 +48,8 @@ RESPONSIVE_WINDOW = 5      # look at the latest N calls
 RESPONSIVE_MIN_CALLS = 3   # need at least this many calls to judge
 BROKEN_PROMISE_LIMIT = 2   # said they'd call, didn't, N times -> "Doesn't call back"
 UPCOMING_DAYS = 7          # callbacks dropdown looks this far ahead
+
+# Call scripts: {incentive} per brand. Save on Energy is Ontario only (CLAUDE.md 7.7).
+INCENTIVES = {"Haneco": "provincial and utility energy rebates", "JWL": "utility incentives like ComEd's",
+              "Exceledy": "local utility incentives"}
+AI_MODEL = "claude-opus-5-5"  # script personalization; needs ANTHROPIC_API_KEY and the anthropic package

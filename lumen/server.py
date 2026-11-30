@@ -15,6 +15,7 @@ from .contacts import add_contact, update_contact
 from .db import connect
 from .features import training_examples
 from .leads import add_lead, lead_detail, list_leads, load_all, update_lead
+from .scripts import ai_available, delete_script, list_scripts, personalize, render, save_script
 from .sheets import sync_to_sheets
 from .settings import caller_name, save_caller_name
 from .traits import add_trait, catalog, delete_trait, update_trait
@@ -84,11 +85,22 @@ class Handler(BaseHTTPRequestHandler):
             lead = lead_detail(self.conn, int(parts[2]))
             contact = next((c for c in lead["contacts"] if str(c["id"]) == q.get("contact_id")), None)
             return self._send(200, {"text": appointment_text(lead, contact, q.get("caller"))})
+        if parts[:2] == ["api", "leads"] and parts[3:] == ["script"]:
+            q = {k: v[0] for k, v in parse_qs(url.query).items()}
+            lead = lead_detail(self.conn, int(parts[2]))
+            body = next((s["body"] for s in list_scripts(self.conn) if str(s["id"]) == q.get("script_id")), None)
+            if body is None:
+                raise ValueError("unknown script")
+            contact = next((c for c in lead["contacts"] if str(c["id"]) == q.get("contact_id")), None)
+            return self._send(200, {"text": render(body, lead, contact, caller_name(self.conn))})
+        if url.path == "/api/scripts":
+            return self._send(200, list_scripts(self.conn))
         if url.path == "/api/config":
             return self._send(200, {"brands": BRANDS, "products": PRODUCTS, "sources": SOURCES, "outcomes": OUTCOMES,
                                     "phone_types": PHONE_TYPES, "meeting_types": MEETING_TYPES,
                                     "model": self.scorer.metrics if self.scorer else None,
-                                    "caller_name": caller_name(self.conn), "warning_traits": WARNING_TRAITS})
+                                    "caller_name": caller_name(self.conn), "warning_traits": WARNING_TRAITS,
+                                    "ai": ai_available()})
         if url.path == "/api/leads":
             return self._send(200, list_leads(self.conn, self.scorer))
         if url.path == "/api/callbacks":
@@ -122,6 +134,20 @@ class Handler(BaseHTTPRequestHandler):
         if parts[:2] == ["api", "traits"] and len(parts) == 3:
             update_trait(self.conn, int(parts[2]), **body)
             return self._send(200, {"ok": True})
+        if self.path == "/api/scripts":
+            return self._send(200, {"id": save_script(self.conn, body.get("name"), body.get("body"), body.get("id"))})
+        if parts[:2] == ["api", "scripts"] and parts[3:] == ["delete"]:
+            delete_script(self.conn, int(parts[2]))
+            return self._send(200, {"ok": True})
+        if parts[:2] == ["api", "leads"] and parts[3:] == ["personalize"]:
+            if not ai_available():
+                raise ValueError("AI is off. Set ANTHROPIC_API_KEY and install the anthropic package.")
+            lead = lead_detail(self.conn, int(parts[2]))
+            contact = next((c for c in lead["contacts"] if c["id"] == body.get("contact_id")), None)
+            text = (body.get("text") or "").strip()
+            if not text:
+                raise ValueError("nothing to personalize")
+            return self._send(200, {"text": personalize(lead, text, contact)})
         if self.path == "/api/activities":
             body.pop("now", None)
             return self._send(201, log_activity(self.conn, **body))

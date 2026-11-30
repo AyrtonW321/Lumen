@@ -62,6 +62,13 @@ CREATE TABLE IF NOT EXISTS traits (
   global INTEGER NOT NULL DEFAULT 0,
   created_at TEXT NOT NULL
 );
+CREATE TABLE IF NOT EXISTS scripts (
+  id INTEGER PRIMARY KEY,
+  name TEXT NOT NULL UNIQUE,
+  body TEXT NOT NULL,
+  sort_order INTEGER NOT NULL DEFAULT 0,
+  updated_at TEXT NOT NULL
+);
 """
 # Columns added after the first release. connect() adds any that an older database is missing.
 MIGRATIONS = [
