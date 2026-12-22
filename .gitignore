@@ -6,6 +6,9 @@ exports/
 *.xls
 !samples/*.csv
 
+# Planning background, kept out of the public repo
+docs/private/
+
 # Secrets
 .env
 .env.*
